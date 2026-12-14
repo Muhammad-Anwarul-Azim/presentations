@@ -25,6 +25,7 @@
 .reveal .tip .r{display:flex;gap:16px}
 .reveal .tip .r span:first-child{flex:1}
 .reveal .tip .r span:last-child{color:#c6c6c6;white-space:nowrap}
+.reveal .tip .r.pp{margin-top:8px}
 .reveal .tip-link{cursor:pointer}
 .reveal .tip-link:hover{text-decoration:underline;text-decoration-color:#0f62fe;text-decoration-thickness:2px;
   text-underline-offset:4px}

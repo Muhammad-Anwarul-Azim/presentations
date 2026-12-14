@@ -7,15 +7,21 @@
    Motion.add(delay, duration, fn, ease)   fn(p) is called with p going 0 -> 1 (eased); duration 0 calls fn(1) once.
    Motion.stop()                           drops every tween that has not finished; the caller then sets the end state.
    Motion.STILL                            true in headless Chrome (theme/cdp.py), with ?still or ?print-pdf: no motion.
+
+   Every read of window.Motion returns a runner of its own (14 December 2026). Each slide reads it once
+   (const M = window.Motion), so Motion.stop() on one slide drops only that slide's tweens. Before this, all slides
+   shared one runner, and a slide that set its first state on page load (Motion.stop) cancelled the opening motion of
+   the slide on screen: reloading the deck on slide 2 left its block at width 0.
 */
 (function () {
-  if (window.Motion) return;
+  if (window.__motionRunner) return;
   const sig = (x) => 1 / (1 + Math.exp(-x));
   const ERR = sig(-5);
   const smooth = (t) => Math.min(1, Math.max(0, (sig(10 * (t - 0.5)) - ERR) / (1 - 2 * ERR)));
   const outCubic = (t) => 1 - Math.pow(1 - t, 3);
   const STILL = /[?&](still|print-pdf)\b/.test(location.search) ||
     (!/[?&]motion\b/.test(location.search) && (navigator.webdriver === true || /HeadlessChrome/.test(navigator.userAgent)));
+  function runner() {
   let list = [], raf = 0;
   function tick(now) {
     raf = 0;
@@ -36,6 +42,8 @@
     if (!raf) raf = requestAnimationFrame(tick);
   }
   function stop() { list = []; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  return { add, stop, smooth, outCubic, lerp, mixHex, fmt, STILL };
+  }
   const lerp = (a, b, p) => a + (b - a) * p;
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   function mixHex(a, b, p) {
@@ -44,5 +52,6 @@
     return 'rgb(' + x.map((v, i) => Math.round(lerp(v, y[i], p))).join(',') + ')';
   }
   const fmt = (v) => Math.round(v).toLocaleString('en-US');
-  window.Motion = { add, stop, smooth, outCubic, lerp, mixHex, fmt, STILL };
+  window.__motionRunner = runner;
+  Object.defineProperty(window, 'Motion', { get: runner, configurable: true });
 })();
