@@ -7,9 +7,10 @@
    Gray 100, white type at 22 px, the second lines in Gray 30, a soft shadow, square corners. It sits inside the slide,
    so it grows and shrinks with the slide. Names are found when the pointer reaches them, so the parts need no changes;
    an element that is not visible in the present state of its slide shows nothing.
-   On the slide "Bangladesh at the top venues" each square is a paper; its card gives the authors as the paper prints them,
-   with numbered affiliations, those in Bangladesh in white, and a click keeps it open so that each name opens the
-   author's Google Scholar page (instructor, 16 December 2026; the card is written by scripts/deck2_research.py).
+   On the slide "Bangladesh at the top venues" each square is a paper; its card (data-kind "paper") gives the venue, the
+   title and the authors in the paper's order, each beside his or her affiliations, and a click keeps it open so that
+   each name opens the author's Google Scholar page. On the slide of the leading universities the cards (data-kind
+   "hist") show the papers by year as a bar chart (instructor, 16 December 2026; both written by scripts/deck2_research.py).
 */
 (function () {
   if (window.__tips) return;
@@ -47,15 +48,32 @@
 .reveal .tip.wide{max-width:760px;max-height:680px;overflow-y:auto;line-height:28px}
 .reveal .tip.wide .r span:last-child{padding-left:16px}
 .reveal .tip.pin .hint{display:none}
-.reveal .tip .au{margin-top:12px;padding-top:12px;border-top:1px solid #393939}
-.reveal .tip .au a.bd{color:#fff;font-weight:600}
-.reveal .tip .au a.ot{color:#c6c6c6}
-.reveal .tip .au a:hover{color:#a6c8ff}
-.reveal .tip sup{font-size:16px;line-height:0;vertical-align:8px;margin-left:2px;color:#c6c6c6;font-weight:400}
-.reveal .tip .af{display:flex;color:#c6c6c6}
-.reveal .tip .au + .af{margin-top:12px}
-.reveal .tip .af .n{flex:0 0 24px;font-size:16px;line-height:22px}
-.reveal .tip .af.bd{color:#fff}`;
+.reveal .tip[data-kind="paper"]{width:960px;max-width:960px;max-height:none;overflow:visible;padding:0 32px 24px;
+  line-height:28px}
+.reveal .tip .fb{height:4px;margin:0 -32px 20px}
+.reveal .tip .vy{font-weight:600}
+.reveal .tip.pin .vy{padding-right:40px}
+.reveal .tip .pt{margin-top:8px;font-size:28px;line-height:36px}
+.reveal .tip .pt a{color:#fff}
+.reveal .tip .pt a:hover{color:#a6c8ff}
+.reveal .tip .ag{display:grid;grid-template-columns:max-content 1fr;column-gap:32px;row-gap:16px;margin-top:24px;
+  padding-top:24px;border-top:1px solid #393939;max-height:400px;overflow-y:auto;overscroll-behavior:contain}
+.reveal .tip .ag .an{color:#fff;white-space:nowrap}
+.reveal .tip .ag .an.bd{font-weight:600}
+.reveal .tip .ag .an:hover{color:#a6c8ff}
+.reveal .tip .ag .af{color:#c6c6c6}
+.reveal .tip .ag .af .bd{color:#fff}
+.reveal .tip .ag .gap{grid-column:1/-1;color:#c6c6c6}
+.reveal .tip:not(.pin) .ag .mid{display:none}
+.reveal .tip.pin .ag .gap{display:none}
+.reveal .tip[data-kind="paper"] .hint{margin-top:24px}
+.reveal .tip[data-kind="hist"]{max-width:none}
+.reveal .tip .hg{display:flex;gap:24px;margin-top:24px;
+  background:linear-gradient(#6f6f6f,#6f6f6f) 0 calc(100% - 36px)/100% 1px no-repeat}
+.reveal .tip .hc{width:48px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.reveal .tip .hv{line-height:28px;margin-bottom:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reveal .tip .hb{width:48px;background:#78a9ff}
+.reveal .tip .hy{line-height:28px;margin-top:8px;color:#c6c6c6;white-space:nowrap}`;
   const st = document.createElement('style');
   st.textContent = css;
   document.head.appendChild(st);
@@ -196,7 +214,7 @@
     let e;
     if ((e = el.closest('[data-tip]'))) {             // slides on the roles abroad: the panel is in the element
       const pin = e.dataset.pin === '1';
-      return [e, { html: e.dataset.tip, pin, wide: pin }];
+      return [e, { html: e.dataset.tip, pin, wide: pin, kind: e.dataset.kind || '' }];
     }
     if ((e = el.closest('.tip-co'))) return [e, company(e.dataset.co)];
     if ((e = el.closest('.tip-c'))) return [e, course(e.dataset.c)];
@@ -325,6 +343,7 @@
       cur = e;
       tip.innerHTML = '<span class="x" title="Close">×</span>' + p.html;
       tip.classList.toggle('wide', !!p.wide);
+      tip.dataset.kind = p.kind || '';               // the look of a paper's card or of a chart
       tip.style.display = 'block';
       e.classList.add(p.pin ? 'tip-link' : 'tip-on');
     }
@@ -346,6 +365,7 @@
     over(ev);
     pinned = true;
     tip.classList.add('pin');
+    place(ev);                                        // a kept paper card shows every author, so it may grow
   }
 
   function init() {
