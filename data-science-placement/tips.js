@@ -7,6 +7,9 @@
    Gray 100, white type at 22 px, the second lines in Gray 30, a soft shadow, square corners. It sits inside the slide,
    so it grows and shrinks with the slide. Names are found when the pointer reaches them, so the parts need no changes;
    an element that is not visible in the present state of its slide shows nothing.
+   On the slide "Bangladesh at the top venues" each square is a paper; its card gives the authors as the paper prints them,
+   with numbered affiliations, those in Bangladesh in white, and a click keeps it open so that each name opens the
+   author's Google Scholar page (instructor, 16 December 2026; the card is written by scripts/deck2_research.py).
 */
 (function () {
   if (window.__tips) return;
@@ -43,7 +46,16 @@
 .reveal .tip .hint{margin-top:12px;color:#c6c6c6}
 .reveal .tip.wide{max-width:760px;max-height:680px;overflow-y:auto;line-height:28px}
 .reveal .tip.wide .r span:last-child{padding-left:16px}
-.reveal .tip.pin .hint{display:none}`;
+.reveal .tip.pin .hint{display:none}
+.reveal .tip .au{margin-top:12px;padding-top:12px;border-top:1px solid #393939}
+.reveal .tip .au a.bd{color:#fff;font-weight:600}
+.reveal .tip .au a.ot{color:#c6c6c6}
+.reveal .tip .au a:hover{color:#a6c8ff}
+.reveal .tip sup{font-size:16px;line-height:0;vertical-align:8px;margin-left:2px;color:#c6c6c6;font-weight:400}
+.reveal .tip .af{display:flex;color:#c6c6c6}
+.reveal .tip .au + .af{margin-top:12px}
+.reveal .tip .af .n{flex:0 0 24px;font-size:16px;line-height:22px}
+.reveal .tip .af.bd{color:#fff}`;
   const st = document.createElement('style');
   st.textContent = css;
   document.head.appendChild(st);
